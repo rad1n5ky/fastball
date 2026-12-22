@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 import dd_economy as economy
-from dd_programs import Reward, card, pack, stubs, xp
+from dd_programs import WBC_SERIES, Reward, card, pack, stubs, xp
 
 
 CLASSIC_GOAL = 26401
@@ -267,7 +267,7 @@ SEASONS = {season.id: season for season in (
     )),
     league(34750, 'Local International League', 'Play a full season of international-flavored challenges.',
            (0, 4, 8, 12, 16, 21, 26), (
-        stat('International Experience', 'pxp', 5200, HEADLINERS, selector=('series', 'WBC'), qualifier='WBC cards'),
+        stat('International Experience', 'pxp', 5200, HEADLINERS, selector=('series', WBC_SERIES), qualifier='WBC cards'),
         stat('Contact Across Borders', 'hits', 38, player(116570)),
         stat('World Rotation', 'pitching_outs', 24, player(118512), selector=STARTERS, qualifier='starters'),
         stat('Long-Distance Power', 'total_bases', 135, VAULT),

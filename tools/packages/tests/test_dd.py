@@ -634,3 +634,30 @@ class CardSeries(unittest.TestCase):
         for name, series in (('All', self.SERIES), ('Live', {'Milestone': 10022}), ('X', {'Live': 1337})):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 imp.display_series(name, series)
+
+
+class MiniSeasonSelectors(unittest.TestCase):
+    def test_international_league_counts_wbc_cards(self):
+        from types import SimpleNamespace
+        import dd_mini_catalog as catalog
+        import dd_programs as programs
+        goal = next(goal for goal in catalog.SEASONS[34750].goals if goal.name == 'International Experience')
+        wbc = SimpleNamespace(imported={'series': 'World Baseball Classic'})
+        live = SimpleNamespace(imported={'series': 'Live'})
+        self.assertTrue(programs.matches(None, wbc, goal.selector))
+        self.assertFalse(programs.matches(None, live, goal.selector))
+
+    def test_draft_goals_also_count_pipeline_cards(self):
+        """No 2026 Draft player is on the Switch roster, and Home Run Derby needs every one of its 50 points."""
+        from types import SimpleNamespace
+        import dd_programs as programs
+        derby = programs.PROGRAMS[programs.HOME_RUN_DERBY]
+        self.assertEqual(sum(task.points for task in derby.tasks), derby.levels[-1][0])
+        goals = [task for number in (programs.HOME_RUN_DERBY, programs.ALL_STAR_GAME)
+                 for task in programs.PROGRAMS[number].tasks if 'Pipeline' in task.name]
+        self.assertEqual(len(goals), 2)
+        for goal in goals:
+            for series, counts in (('Pipeline', True), ('2026 Draft', True), ('Live', False)):
+                with self.subTest(goal=goal.name, series=series):
+                    card = SimpleNamespace(imported={'series': series})
+                    self.assertEqual(programs.matches(None, card, goal.selector), counts)
