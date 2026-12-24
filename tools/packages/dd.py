@@ -139,6 +139,9 @@ PITCH_TYPES = {
         'Sweeping Curve', 'Sweeper', 'Vulcan Change',
     )) if name is not None
 }
+# A hitter's `role`. The squad editor compares two cards as pitchers when it is above -1 (FRONTEND.NSW); elsewhere the
+# game keeps three bits of it, so -1 is the 7 its rosters hold.
+HITTER_ROLE = -1
 # The game's quirk bits in order (its own field list, main+0x1808a00), under theshow.com's names as name_key has them.
 QUIRKS = ('homebody', 'roadwarrior', 'firstpitchhitter', 'deadred', 'breakingballhitter', 'unfazed', 'fighter',
           'pickoffartist', 'rallymonkey', 'stopper', 'badballhitter', 'situationalhitter', 'pinchhitter',
@@ -184,7 +187,7 @@ class Card:
                     rank=self.rank, original_rank=self.rank, new_rank=self.rank,
                     first_name=self.first, last_name=self.last, name=f'{self.first} {self.last}',
                     display_position=POSITIONS[self.position] if self.position else 'SP' if self.starter else 'RP',
-                    position=self.position, role=7 if self.position else int(not self.starter),
+                    position=self.position, role=int(not self.starter) if self.position == 0 else HITTER_ROLE,
                     series='Live', series_name='Live Series', series_year=2026, type_id=0,
                     quantity=1, actionshot_handle='ACTIONGENERIC', actionshot_id=self.item,
                     is_live_set=1, seq_level=0, quick_sell_value=5 if self.rank < 65 else 0)
@@ -1520,7 +1523,8 @@ class DiamondDynasty:
             position = dict(display_position=spec.position, position=0,
                             role=PITCH_POSITIONS.index(spec.position))
         elif spec.position in POSITIONS:
-            position = dict(display_position=spec.position, position=POSITIONS.index(spec.position), role=7)
+            position = dict(display_position=spec.position, position=POSITIONS.index(spec.position),
+                            role=HITTER_ROLE)
         elif donor is not None:
             donor_fields = donor.fields()
             position = {name: donor_fields[name] for name in ('display_position', 'position', 'role')

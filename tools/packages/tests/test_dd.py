@@ -278,6 +278,12 @@ class SwitchHome(DiamondDynasty):
         self.make_team()
         self.assertTrue(self.call('arena_team.view', squad_type=0).find('arena_team').get('ovr'))
 
+    def test_build_tab_gets_the_squad_ratings(self):
+        self.make_team()
+        stats = self.call('arena_home.panels').find('squad_stats')
+        self.assertEqual(set(stats.attrib), {'ovr', 'con', 'pwr', 'def', 'spd', 'pit'})
+        self.assertTrue(all(int(value) > 0 for value in stats.attrib.values()), stats.attrib)
+
 
 @unittest.skipUnless(STATS and (STATS / 'PLAYERS_LIVE.BIN').is_file(), 'DD_TEST_STATS: no roster files')
 class SquadBuilds(DiamondDynasty):
@@ -343,6 +349,14 @@ class SquadFilters(DiamondDynasty):
 
     def total(self, **params):
         return int(self.call('arena_squad.filter_inventory', filt_pos=8, **params).find('page_stats').get('total'))
+
+    def test_hitters_are_compared_as_hitters(self):
+        for position, roles in ((8, {'-1'}), (1, {'-1'}), (0, {'0', '1'})):
+            cards = self.call('arena_squad.filter_inventory', filt_pos=position, page=0).findall('arena_cards/arena_card')
+            self.assertTrue(cards)
+            self.assertLessEqual({card.get('role') for card in cards}, roles)
+        lineup = self.call('arena_squad.view_lineup').findall('arena_lineups/lineup/position')
+        self.assertEqual({card.get('role') for card in lineup}, {'-1'})
 
     def test_only_ticked_filters_narrow_the_cards(self):
         everyone = self.total(page=0)

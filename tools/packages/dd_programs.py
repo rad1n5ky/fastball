@@ -195,7 +195,7 @@ def standin_fields(dd, spec):
                 fields[hand] = ('R', 'L', 'S').index(exact[hand])
     if position := fields.get('display_position'):
         fields.update(position=0 if position in PITCH_POSITIONS else POSITIONS.index(position),
-                      role=PITCH_POSITIONS.index(position) if position in PITCH_POSITIONS else 7)
+                      role=PITCH_POSITIONS.index(position) if position in PITCH_POSITIONS else -1)
     if art is not None:
         fields.update(zip(('actionshot_handle', 'actionshot_id', 'border_style'), art))
     if display is None and (art is None or (art[2] == 0 and spec.series != WBC_SERIES)):

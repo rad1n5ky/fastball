@@ -858,6 +858,8 @@ def extra_reply(name, params):
             stats = squad_stats(dd)
             roster = ET.SubElement(response, 'roster', attrs(stats))
             ET.SubElement(roster, 'stats', attrs(stats))
+            # The Build tab's Overall, Contact, Power, Defense, Speed and Pitching: [ARENA_PANELS.SQUAD_STATS.OVR] etc.
+            ET.SubElement(response, 'squad_stats', attrs(stats))
             for index, (card, pos) in enumerate(diamond_cards(dd)):
                 ET.SubElement(roster, 'position', attrs(dict(
                     card.fields(), new_position=pos, group='starters' if pos == 0 else 'lineup', order=index + 1,
