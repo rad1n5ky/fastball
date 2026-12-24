@@ -1380,21 +1380,22 @@ class DiamondDynasty:
 
     def squad_filter_values(self, params):
         options = self.squad_filter_options()
-        chosen = dict(self.SQUAD_FILTER_ANY, **self.state.get('squad_filters', {}))
-        seen = False
+        ticked = {}
         for name, (_, values) in options.items():
             value = params.get(name)
             if value is None:
                 continue
-            seen = True
             value = str(value)
             if value not in values and value.lstrip('-').isdigit() and 0 <= int(value) < len(values):
                 value = values[int(value)]
             if value in values:
-                chosen[name] = value
-        if seen and chosen != dict(self.SQUAD_FILTER_ANY, **self.state.get('squad_filters', {})):
-            self.save(dict(self.state, squad_filters=chosen))
-        return chosen
+                ticked[name] = value
+        # Every request, page changes included, carries the ticked rows only (main+0x8bf2b0), and the game unticks them
+        # all when the panel loads (main+0xb1482c). So a row that isn't sent is off. The last values only fill the panel.
+        saved = dict(self.SQUAD_FILTER_ANY, **self.state.get('squad_filters', {}))
+        if dict(saved, **ticked) != saved:
+            self.save(dict(self.state, squad_filters=dict(saved, **ticked)))
+        return dict(self.SQUAD_FILTER_ANY, **ticked)
 
     def squad_filters(self, response):
         options = self.squad_filter_options()

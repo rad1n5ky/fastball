@@ -341,21 +341,29 @@ class SquadFilters(DiamondDynasty):
         if any(card.imported is not None for card in ddbridge.DD.cards.values()):   # team names come from the card list
             self.assertIn('Mariners', teams)
 
-    def test_filters_narrow_the_cards_and_are_remembered(self):
-        everyone = int(self.call('arena_squad.filter_inventory', filt_pos=8, page=0).find('page_stats').get('total'))
+    def total(self, **params):
+        return int(self.call('arena_squad.filter_inventory', filt_pos=8, **params).find('page_stats').get('total'))
+
+    def test_only_ticked_filters_narrow_the_cards(self):
+        everyone = self.total(page=0)
         reply = self.call('arena_squad.filter_inventory', filt_pos=8, page=0, filter_rarity='Diamond',
                           filter_bats='L')
         some = int(reply.find('page_stats').get('total'))
         self.assertTrue(0 < some < everyone, (some, everyone))
         for card in reply.find('arena_cards').findall('arena_card'):
             self.assertEqual(card.get('rarity_id'), '4')
-        again = int(self.call('arena_squad.filter_inventory', filt_pos=8, page=0).find('page_stats').get('total'))
-        self.assertEqual(again, some)
-        panel = self.call('arena_squad.get_filter').find('player_filters').findall('search_filter')
-        self.assertEqual(panel[0].get('default_value'), 'Diamond')
-        self.call('arena_squad.filter_inventory', filt_pos=8, filter_rarity='All Rarities', filter_bats='Any')
-        self.assertEqual(int(self.call('arena_squad.filter_inventory', filt_pos=8).find('page_stats').get('total')),
-                         everyone)
+        # The game leaves an unticked filter out of the request.
+        self.assertTrue(some <= self.total(page=0, filter_rarity='Diamond') < everyone)
+        self.assertEqual(self.total(page=0), everyone)
+        self.assertEqual(self.total(page=0, filter_rarity='All Rarities'), everyone)
+
+    def test_the_panel_opens_with_the_last_values(self):
+        self.total(page=0, filter_rarity='Diamond', filter_bats='L')
+        self.total(page=0)
+        rows = self.call('arena_squad.get_filter').find('player_filters').findall('search_filter')
+        self.assertEqual({row.get('name'): row.get('default_value') for row in rows},
+                         {'filter_rarity': 'Diamond', 'filter_team': 'All Teams', 'filter_bats': 'L',
+                          'filter_throws': 'Any', 'filter_min_ovr': 'Any'})
 
 
 class CardAnimations(unittest.TestCase):
